@@ -30,8 +30,8 @@ const query = graphql`
   }
 `
 
-export function IncidentsDashboard() {
-  const data = useLazyLoadQuery<IncidentsDashboardQuery>(query, {})
+export function IncidentsDashboard({ fetchKey }: { fetchKey: number }) {
+  const data = useLazyLoadQuery<IncidentsDashboardQuery>(query, {}, { fetchKey })
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   // A user's pick is shared on the joined FDC3 user channel (a no-op when not
@@ -64,14 +64,6 @@ export function IncidentsDashboard() {
     () => data.incidents.filter(i => i.priority === 'CRITICAL' && i.status !== 'CLOSED').length,
     [data.incidents],
   )
-
-  // This only mounts once the query resolves (it's inside App's Suspense
-  // boundary), so reaching here means the initial load is done.
-  useEffect(() => {
-    if (window.chrome?.webview) {
-      void bermudaHost.window.setProgressState('none')
-    }
-  }, [])
 
   // Badge the taskbar icon so a critical incident stays visible even when the
   // app isn't focused. No-op outside the WebView2 host (e.g. `pnpm dev` in a browser).
