@@ -1,6 +1,7 @@
 import { Environment, Network, RecordSource, Store, type FetchFunction } from 'relay-runtime'
 
-const apiUrl = import.meta.env.VITE_API_URL
+// Unset: call the API on the page's own origin (the packaged hosts proxy /graphql).
+const apiUrl = import.meta.env.VITE_API_URL ?? ''
 
 const fetchFn: FetchFunction = async (request, variables) => {
   const response = await fetch(`${apiUrl}/graphql`, {
@@ -8,6 +9,7 @@ const fetchFn: FetchFunction = async (request, variables) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: request.text, variables }),
   })
+  if (!response.ok) throw new Error(`The API request failed (HTTP ${response.status}).`)
   return response.json()
 }
 
